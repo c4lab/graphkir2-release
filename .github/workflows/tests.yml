@@ -1,0 +1,89 @@
+name: tests
+
+# The suite takes seconds and needs no data.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No file is recorded as a symlink
+        # A symlink-mode entry holding ordinary text breaks a Linux checkout.
+        run: |
+          bad=$(git ls-files -s | awk '$1=="120000"{print $4}')
+          if [ -n "$bad" ]; then echo "symlink-mode files: $bad"; exit 1; fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        # pyhlamsa comes from git, which pip needs the VCS support for; the
+        # rest is ordinary. -e keeps the src/ layout importable the same way
+        # the pytest pythonpath setting does for a bare checkout.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+
+      - name: Run tests
+        run: pytest tests/ -q
+
+      - name: The shipped novelty model survives packaging
+        # An editable install finds novelty_model.json in src/ whether or not
+        # package-data ships it, so test a real wheel in a clean environment.
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel --outdir /tmp/dist
+          python -c "
+          import glob, zipfile, sys
+          whl = glob.glob('/tmp/dist/*.whl')[0]
+          names = zipfile.ZipFile(whl).namelist()
+          missing = [p for p in ('graphkir/', 'graphkir2/',
+                                 'graphkir2/typing/novelty_model.json')
+                     if not any(n.startswith(p) or n == p for n in names)]
+          if missing:
+              sys.exit(f'wheel is missing: {missing}')
+          print(f'{whl} carries both packages and the frozen model')
+          "
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install --quiet /tmp/dist/*.whl
+          cd /tmp
+          /tmp/clean/bin/python -c "
+          from graphkir2.typing.novelty import NoveltyModel
+          m = NoveltyModel.load()
+          print(f'novelty model {m.version} loaded from a real wheel install')
+          "
+
+      - name: Every console script the wheel declares actually runs
+        # setuptools' packages.find include list is a filter, not a requirement:
+        # a missing package is dropped silently while its console script is
+        # still written.
+        run: |
+          for cmd in graphkir graphkir2; do
+            echo "== $cmd --help"
+            /tmp/clean/bin/$cmd --help > /dev/null
+          done
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        # The Dockerfile's own smoke stage runs both entry points and
+        # loads the frozen novelty model, so a broken image fails here.
+        run: docker build -t graphkir:ci .
+      - name: The external tool stack is present
+        run: |
+          docker run --rm graphkir:ci sh -c             "hisat2 --version | head -1 && samtools --version | head -1 && muscle -version"

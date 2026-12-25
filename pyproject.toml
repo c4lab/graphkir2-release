@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphkir"
+version = "0.5.0"
+description = "Typing KIR based on graph alignment"
+readme = "README.md"
+dependencies = [
+    "numpy",
+    "pandas",
+    "plotly",
+    "dash",
+    "scipy",
+    "scikit-learn",
+    "biopython",
+    "pysam",
+    "matplotlib",
+    "requests",
+    "tqdm",
+    "pyhlamsa @ git+https://github.com/linnil1/pyHLAMSA",
+]
+
+requires-python = ">=3.10"
+# author = "linnil1"
+# url = "https://github.com/linnil1/pyHLAMSA"
+keywords = ["MSA", "KIR", "typing", "fastq", "graph", "hisat"]
+license = {text = "MIT AND CC-BY-4.0; third-party files under their own terms, see LICENSE and NOTICE"}
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: POSIX :: Linux",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# `pytest tests/` is the whole suite and builds its fixtures in-process.
+test = [
+    "pytest",
+]
+
+dev = [
+    "black",
+    "mypy",
+    "types-requests",
+    "pandas-stubs",
+]
+
+[project.scripts]
+graphkir = "graphkir.main:entrypoint"
+graphkir2 = "graphkir.main2:entrypoint"
+
+[tool.setuptools.packages.find]
+where = [".", "src"]
+include = ["graphkir", "graphkir2", "graphkir2.*"]
+
+[tool.setuptools.package-data]
+graphkir = ["py.typed"]
+# The frozen novelty model is read at run time by
+# graphkir2/typing/novelty.py relative to its own __file__. Without this line
+# it is present in the source tree and absent from an installed wheel, so the
+# feature works for anyone running from a checkout and fails for everyone who
+# installs the package -- the failure mode that is hardest to notice, because
+# development never reproduces it.
+"graphkir2.typing" = ["*.json"]
+
+
+[tool.pytest.ini_options]
+# Both roots, so `pytest` works from a fresh checkout without an editable
+# install: graphkir/ lives at the top level, graphkir2/ under src/.
+pythonpath = [".", "src"]
+
+[tool.mypy]
+plugins = "numpy.typing.mypy_plugin"
+
+[[tool.mypy.overrides]]
+module = "pysam"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "Bio.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "plotly.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "scipy.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "sklearn.*"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "dash"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "matplotlib.*"
+ignore_missing_imports = true

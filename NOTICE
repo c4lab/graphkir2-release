@@ -1,0 +1,64 @@
+graphkir2 -- licensing notice
+=============================
+
+This repository combines material under different terms. Read this file together
+with LICENSE.
+
+1. The graphkir2 authors' contributions
+---------------------------------------
+Modifications and new code by the graphkir2 authors are licensed under the MIT
+License (see LICENSE).
+
+2. Graph-KIR v2.0 (upstream)
+----------------------------
+This repository is derived from Graph-KIR v2.0:
+
+    Hong-Ye Lin, Ting-Jian Wang, Ting-Yu Chang, Chien-Yu Chen.
+    "GRAPH-KIR: Source code and allele typing benchmarking results
+    (Graph-KIR, PING, and Geny)". Zenodo, 2026.
+    https://doi.org/10.5281/zenodo.20759143
+    Source repository: https://github.com/linnil1/KIR_graph (tag v2.0)
+
+The Zenodo record is published under the Creative Commons Attribution 4.0
+International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
+Graph-KIR v2.0 code in this repository is used under that license. It has been
+modified: the typing method, the copy-number and output code, packaging and
+documentation were changed, and files were removed. The modifications are
+licensed under the MIT License, while the upstream material itself remains under
+CC BY 4.0.
+
+The CC BY 4.0 basis does not cover the third-party files listed in section 3, which
+were also included in the upstream archive.
+
+The upstream repository itself carries no LICENSE file and states two licenses
+that are not consistent with each other. They are reproduced here verbatim for the
+record:
+
+    pyproject.toml:   license = {text = "MIT License"}
+                      "License :: OSI Approved :: MIT License"
+    README.md:        ## LICENSE
+                      LGPL
+
+The intended upstream license has not yet been confirmed with the upstream
+authors. If they confirm MIT, this notice will be simplified accordingly.
+
+3. Third-party material not covered by sections 1 and 2
+-------------------------------------------------------
+kir/ (the kirpipe wrapper for third-party KIR tools)
+    Not included in this release snapshot. Upstream Graph-KIR v2.0 ships it, but it
+    contains files adapted from PING (CC BY-NC-SA 4.0) and from
+    https://github.com/saorisakaue/KIR_project (no license), which the CC BY 4.0
+    basis in section 2 does not cover.
+
+data/reference/KIR_gene_haplotypes.csv (from https://github.com/wesleymarin/ping_paper_scripts)
+    Not included in this repository. Its source states no license.
+
+examples/ (simulated reads)
+    Part of Graph-KIR v2.0 and unchanged; see section 2.
+
+4. Not distributed in this repository
+-------------------------------------
+- IPD-KIR allele data is downloaded at run time from https://github.com/ANHIG/IPDKIR
+  and is subject to the IPD licence, https://www.ebi.ac.uk/ipd/kir/licence/.
+- External tools (HISAT2, samtools, BWA, MUSCLE and others) are installed separately
+  and are subject to their own licenses.

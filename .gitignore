@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.*.swp
+
+# indexes, inputs and outputs
+index/
+example_index/
+KIR_v*/
+example_index.tar.gz
+example_data/
+*.bam
+*.bai
+*.cram
+*.crai
+*.sam

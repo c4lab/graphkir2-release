@@ -1,0 +1,18 @@
+{
+  "_comment": [
+    "Frozen novelty model, fitted on HPRC Release 1 donors. The coefficients ship",
+    "rather than being refitted at run time because refitting needs truth labels,",
+    "which a user of the tool does not have."
+  ],
+  "version": "2026-08-25",
+  "features": ["log(U_hv + eps)", "log(U_nv + eps)"],
+  "eps": 0.0001,
+  "intercept": 2.842718733731495,
+  "coef": [0.20914892406299626, 0.2839971262710659],
+  "hi": 0.80,
+  "lo": 0.30,
+  "fitted_on": {
+    "cohort": "HPRC Release 1",
+    "index": "kir_2100_withexon_ab_2dl1s1.leftalign.mut01"
+  }
+}

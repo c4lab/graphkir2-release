@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.git/
+.github/
+examples/
+data/
+results/
+example_index/
+example_data/
+*.bam
+*.sam
+*.fq.gz
+*.tsv
+.mypy_cache/
+.pytest_cache/
