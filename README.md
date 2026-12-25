@@ -303,10 +303,9 @@ Runs that leave these options at their defaults are not affected.
 
 
 ## LICENSE
-The graphkir2 authors' changes are MIT-licensed ([LICENSE](LICENSE)). Code from
-Graph-KIR v2.0 is used under CC BY 4.0 ([Zenodo](https://doi.org/10.5281/zenodo.20759143)).
-Some third-party files have their own terms. See [NOTICE](NOTICE) for which files are
-covered by what, and for the upstream repository's original license statements.
+MIT ([LICENSE](LICENSE)). This covers both the code from Graph-KIR v2.0 and the graphkir2
+changes. See [NOTICE](NOTICE) for where the code comes from, and for the terms of the data
+and tools that are downloaded or installed separately.
 
 
 ::: graphkir
