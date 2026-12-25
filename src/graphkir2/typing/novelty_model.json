@@ -2,7 +2,8 @@
   "_comment": [
     "Frozen novelty model, fitted on HPRC Release 1 donors. The coefficients ship",
     "rather than being refitted at run time because refitting needs truth labels,",
-    "which a user of the tool does not have."
+    "which a user of the tool does not have. The README section 'How the novelty",
+    "model was trained' describes the data, labels, fit, thresholds and limits."
   ],
   "version": "2026-08-25",
   "features": ["log(U_hv + eps)", "log(U_nv + eps)"],
@@ -13,6 +14,13 @@
   "lo": 0.30,
   "fitted_on": {
     "cohort": "HPRC Release 1",
+    "donors": 44,
+    "copies": 815,
+    "copies_labelled_novel": 547,
+    "copies_labelled_known": 268,
+    "labels": "SKIRT annotation of the HPRC assemblies, https://doi.org/10.1101/gr.278358.123",
+    "method": "logistic regression, maximum likelihood by IRLS, ridge 1e-6, no class weights",
+    "thresholds": "hi and lo chosen by the authors from leave-one-donor-out predictions, not fitted",
     "index": "kir_2100_withexon_ab_2dl1s1.leftalign.mut01"
   }
 }

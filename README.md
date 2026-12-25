@@ -128,7 +128,7 @@ For whole-genome FASTQ input, drop `--step-skip-extraction` and choose `--ref-ge
 * `<cohort>.allele.tsv`: allele calls per sample
 * `<cohort>.novel.tsv`: per called copy, whether the read evidence suggests an allele not in
   IPD-KIR (`candidate_novel` / `known` / `unresolved`); it never changes an allele call.
-  Disable with `--no-novelty`.
+  Disable with `--no-novelty`. See "How the novelty model was trained" below.
 
 Every result table (these three, and the per-sample copy-number, `.tsv` and `.possible.tsv` tables)
 starts with the disclaimer above as lines beginning with `#`. Skip them when reading a table, for example
@@ -196,6 +196,56 @@ Graph-KIR generated them from IPD-KIR allele sequences and published them with G
 it was simulated from. `test00.assigned.cn.tsv` gives the copy numbers of the first sample, to show the `cnfile`
 column. `result.allele.tsv` and `result.cn.tsv` are what the `graphkir2` command above writes for these reads
 (`cohort.allele.tsv` and `cohort.cn.tsv`). The order of the alleles within one gene can differ between runs.
+
+
+## How the novelty model was trained
+
+`<cohort>.novel.tsv` comes from a small fixed model, `src/graphkir2/typing/novelty_model.json`. It is used only for
+that table and never changes an allele call or a copy number. Running the tool does not train or update it.
+
+**Model.** Logistic regression with an intercept and two coefficients:
+
+```
+p_novel = 1 / (1 + exp(-(b0 + b1 * ln(U_hv + 0.0001) + b2 * ln(U_nv + 0.0001))))
+b0 = 2.8427, b1 = 0.2091, b2 = 0.2840    (rounded; full values in the JSON file)
+```
+
+For one called copy, each read counts with the weight the typing model gives that copy among the copies called for the
+gene:
+
+* `U_hv`: of the variants in the index that the reads show, the fraction the called allele does not carry.
+* `U_nv`: of all variants the reads show, the fraction that is not in the index.
+
+**Training data.** Public Illumina whole-genome reads of 44 donors of the Human Pangenome Reference Consortium (HPRC)
+Release 1; 40 of the 44 come from one sequencing batch. KIR reads were extracted with hs37d5 and typed with
+`graphkir2` at its default settings, on the default index (IPD-KIR 2.10.0).
+
+**Labels.** Each called copy was paired, within the same donor and gene, with an allele annotated on that donor's HPRC
+assembly by SKIRT ([Hung et al., 2024](https://doi.org/10.1101/gr.278358.123)). The pair sharing the longest leading
+part of the allele number was taken first. A copy was labelled *novel* if SKIRT marked its allele as differing from
+the IPD-KIR record it is named after, or as matching a record that has only the coding sequence. With no mark it was
+labelled *known*. Of 832 called copies, 6 had no partner and 11 had a fraction that could not be computed; the other
+815 (547 novel, 268 known) were used.
+
+**Fitting.** All 815 copies were used in one maximum-likelihood fit (iteratively reweighted least squares, ridge term
+1e-6), with no class weights. The coefficients have not been changed since (model version 2026-08-25).
+
+**Thresholds.** `candidate_novel` is reported at `p_novel` >= 0.80, `known` at <= 0.30, and `unresolved` in between.
+The authors chose these two values; they are not fitted. They were chosen from predictions on the same 44 donors, each
+donor predicted by a model fitted on the other 43.
+
+**Limits.**
+
+* The model has not been tested on other donors. Treat `p_novel` as an evidence score, not as the probability that an
+  allele is novel in your sample.
+* About two thirds of the training copies were labelled novel, and the intercept reflects that share.
+* The labels had known errors. Two copies called as the same allele in one donor shared one label, and fusion alleles
+  without a SKIRT mark were labelled *known*. Correcting both changes 19 of the 832 labels. A refit on the corrected
+  labels gives b0 = 2.9431, b1 = 0.1998, b2 = 0.2884. The tool still uses the original coefficients above.
+* In training, a copy with a fraction that could not be computed was left out. When the tool runs, that fraction is
+  set to 0.
+
+The training table is not included, because this repository holds no data or predictions for real samples.
 
 
 ## Known limitations (graphkir2)

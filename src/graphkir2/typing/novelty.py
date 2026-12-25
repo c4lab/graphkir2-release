@@ -5,7 +5,7 @@ is absent from IPD-KIR the caller returns the nearest record and says nothing
 about the distance.
 
 This module adds the missing statement. For each called copy it emits a
-calibrated probability that the copy departs from its named record, and one of
+score between 0 and 1 for the copy departing from its named record, and one of
 
     candidate_novel   the evidence says it departs
     known             the evidence says it does not
@@ -41,9 +41,11 @@ intronic observation unexplained by construction.
 ## Scope
 
 The model is frozen (`novelty_model.json`) because refitting needs truth labels
-and a user has none. It was fitted on HPRC Release 1 donors against one
-annotator's markers. Treat `p_novel` as an evidence score, not as a transferable
-probability.
+and a user has none. It is a logistic regression fitted on 815 called copies
+from 44 HPRC Release 1 donors, with labels from SKIRT annotations of their
+assemblies. The README section "How the novelty model was trained" gives the
+data, labels, fit, thresholds and limits. Treat `p_novel` as an evidence score,
+not as a transferable probability.
 """
 
 from __future__ import annotations
